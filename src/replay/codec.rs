@@ -8,7 +8,6 @@ use crate::replay::classifier::ClassifierError;
 
 pub struct ReplayCodec {
     version: i32,
-    player: bool,
     searcher: AhoCorasick,
 }
 
@@ -16,8 +15,7 @@ impl ReplayCodec {
     pub fn new() -> Self {
         Self {
             version: 0,
-            player: false,
-            searcher: AhoCorasick::new(&[b"VER ", b"ACT+", b"ZONE"]).unwrap(),
+            searcher: AhoCorasick::new(&[b"VER ", b"ACT+", b"ZONE", b"PAR "]).unwrap(),
         }
     }
 }
@@ -25,9 +23,26 @@ impl ReplayCodec {
 #[derive(Debug)]
 pub enum ReplayFrame {
     Version,
-    Zone { territory: u16, cfc: u16 },
-    ActorCreate { oid: u32, nameid: u32, enemy: bool },
-    Player { class: u8, level: i32 },
+    Zone {
+        territory: u16,
+        cfc: u16,
+    },
+    ActorCreate {
+        oid: u32,
+        nameid: u32,
+        enemy: bool,
+    },
+    /// a player actor (oid 0); which one is the recorder comes from the party list
+    PlayerCreate {
+        instance: u64,
+        class: u8,
+        level: i32,
+    },
+    /// party slot assignment; slot 0 is always the recording player
+    PartySlot {
+        slot: i32,
+        instance: u64,
+    },
 }
 
 impl Decoder for ReplayCodec {
@@ -88,7 +103,7 @@ impl ReplayCodec {
             }
 
             1 => {
-                src.try_get_u64_le()?; // instanceid
+                let instance = src.try_get_u64_le()?; // instanceid
                 let oid = src.try_get_u32_le()?;
                 src.try_get_u32_le()?; // spawnindex
                 if self.version >= 26 {
@@ -106,9 +121,12 @@ impl ReplayCodec {
                 } else {
                     0
                 };
-                if oid == 0 && !self.player {
-                    self.player = true;
-                    return Ok(ReplayFrame::Player { class, level });
+                if oid == 0 {
+                    return Ok(ReplayFrame::PlayerCreate {
+                        instance,
+                        class,
+                        level,
+                    });
                 }
                 // posrot
                 src.try_get_f32_le()?;
@@ -142,6 +160,13 @@ impl ReplayCodec {
                     0
                 },
             }),
+
+            3 => {
+                let slot = src.try_get_i32_le()?;
+                src.try_get_u64_le()?; // content id
+                let instance = src.try_get_u64_le()?;
+                Ok(ReplayFrame::PartySlot { slot, instance })
+            }
 
             x => unreachable!("{x:?}"),
         }
