@@ -18,13 +18,11 @@ pub async fn v2_migrate(state: AppState) -> crate::error::Result<()> {
     })
     .expect("handler install failed");
 
-    loop {
-        let Some(next_token) = upload_page(&state, &running, token.take()).await? else {
-            return Ok(());
-        };
-
+    while let Some(next_token) = upload_page(&state, &running, token.take()).await? {
         token = Some(next_token);
     }
+
+    Ok(())
 }
 
 async fn upload_page(
@@ -39,15 +37,6 @@ async fn upload_page(
         .set_continuation_token(token)
         .send()
         .await?;
-
-    if response.contents().is_empty() {
-        info!("reached end of bucket");
-        return Ok(None);
-    }
-
-    let next_token = response
-        .next_continuation_token
-        .expect("no continuation token");
 
     let contents = response
         .contents
@@ -91,5 +80,5 @@ async fn upload_page(
             .await?;
     }
 
-    Ok(Some(next_token))
+    Ok(response.next_continuation_token)
 }

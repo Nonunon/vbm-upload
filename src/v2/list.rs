@@ -8,7 +8,7 @@ use crate::{
     auth::LoggedInUser,
     stream::ByteStreamStream,
     util::{Attachment, FilterCategory, OptionExt as _, SdkGetExt as _},
-    v2::zip::ZipV2,
+    v2::{delete::DeleteV2, zip::ZipV2},
 };
 
 fn webpage_impl(root: &'static str, body: Markup) -> Markup {
@@ -76,6 +76,9 @@ pub async fn list(
                 li {
                     span data-field="cfc" data-value=(cfc.cfc) { (cfc.cfc) } " - " (cfc.count) " rows "
                     a href=(ZipV2 { category: FilterCategory::CFC, id: cfc.cfc }) { "[download]" }
+                    form method="post" action=(DeleteV2 { category: FilterCategory::CFC, id: cfc.cfc }) {
+                        button type="submit" { "[delete all]" }
+                    }
                 }
             }
         }

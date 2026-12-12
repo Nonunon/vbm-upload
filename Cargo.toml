@@ -19,7 +19,7 @@ extend = "1.2.0"
 eyre = "0.6.14"
 form_urlencoded = "1.2.3"
 futures-core = "0.3.34"
-futures-util = "0.3.34"
+futures-util = { version = "0.3.34", features = ["alloc"] }
 http-body = "1.1.0"
 http-body-util = "0.1.5"
 log = "0.4.35"

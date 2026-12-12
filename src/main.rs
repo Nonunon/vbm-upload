@@ -36,6 +36,7 @@ mod v1 {
     pub mod zip;
 }
 mod v2 {
+    pub mod delete;
     pub mod list;
     pub mod upload;
     pub mod zip;
@@ -128,7 +129,8 @@ async fn main() -> std::io::Result<()> {
                 .typed_put(v2::upload::put_upload)
                 .typed_get(v2::list::list)
                 .typed_get(v2::list::raw)
-                .typed_get(v2::zip::zip),
+                .typed_get(v2::zip::zip)
+                .typed_post(v2::delete::delete),
         )
         .merge(
             Router::new()

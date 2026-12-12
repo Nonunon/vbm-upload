@@ -63,14 +63,16 @@ pub impl<T> Result<T, SdkError<GetObjectError, HttpResponse>> {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone, Copy, PartialEq, Eq)]
 pub enum FilterCategory {
     #[serde(rename = "tt")]
     Territory,
     #[serde(rename = "cfc")]
     CFC,
     #[serde(rename = "oid")]
-    ActorOID,
+    OID,
+    #[serde(rename = "name")]
+    NameID,
 }
 
 impl Display for FilterCategory {
@@ -81,7 +83,8 @@ impl Display for FilterCategory {
             match self {
                 Self::Territory => "tt",
                 Self::CFC => "cfc",
-                Self::ActorOID => "oid",
+                Self::OID => "oid",
+                Self::NameID => "name",
             }
         )
     }
