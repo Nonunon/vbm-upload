@@ -11,7 +11,7 @@ use crate::{
     auth::LoggedInUser,
     error::{Result, VbmError},
     util::Attachment,
-    v2::{list::THEME_BOOT, zip::zip_named_objects},
+    v2::{list::BOOT, zip::zip_named_objects},
 };
 
 const PAGE_DEFAULT: i64 = 200;
@@ -331,7 +331,7 @@ pub async fn zip(
 #[typed_path("/search")]
 pub struct SearchPage;
 
-/// The search page; all of it is drawn by static/search.js from the JSON routes above.
+/// The Fancy view; all of it is drawn by static/search.js from the JSON routes above.
 pub async fn page(_: SearchPage, _: LoggedInUser) -> Markup {
     html! {
         (DOCTYPE)
@@ -340,9 +340,10 @@ pub async fn page(_: SearchPage, _: LoggedInUser) -> Markup {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 title { "vbm-upload search" }
-                script { (PreEscaped(THEME_BOOT)) }
+                script { (PreEscaped(BOOT)) }
                 style type="text/css" { (PreEscaped(include_str!("../../static/style.css"))) }
                 script src="/static/theme.js" defer {}
+                script src="/static/quality.js" defer {}
                 script src="/static/search.js" defer {}
             }
             body.search {

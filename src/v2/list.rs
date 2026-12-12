@@ -11,8 +11,9 @@ use crate::{
     v2::zip::ZipV2,
 };
 
-/// Runs before first paint so a saved light/dark choice never flashes the other theme.
-pub const THEME_BOOT: &str = r#"try{var t=localStorage.getItem("vbm.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}"#;
+/// Runs before first paint: applies a saved light/dark choice so the other theme never flashes,
+/// and sends a browser that picked the Fancy view from / to /search (static/quality.js).
+pub const BOOT: &str = r#"try{var t=localStorage.getItem("vbm.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(location.pathname==="/"&&localStorage.getItem("vbm.quality")==="fancy")location.replace("/search"+location.hash)}catch(e){}"#;
 
 fn webpage_impl(root: &'static str, body: Markup) -> Markup {
     html! {
@@ -21,9 +22,10 @@ fn webpage_impl(root: &'static str, body: Markup) -> Markup {
             head {
                 meta charset="utf-8";
                 title { "vbm-upload" }
-                script { (PreEscaped(THEME_BOOT)) }
+                script { (PreEscaped(BOOT)) }
                 style type="text/css" { (PreEscaped(include_str!("../../static/style.css"))) }
                 script src="/static/theme.js" defer {}
+                script src="/static/quality.js" defer {}
                 // script src="/static/amixan-browser.user.js" defer {}
                 // script src="/static/listing-browser.js" defer {}
                 script src="/static/inline.js" defer {}

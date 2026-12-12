@@ -104,6 +104,48 @@ h1 .vb-theme {
     margin-left: 8px;
 }
 
+/* quality switch (static/quality.js): Classic | Fancy */
+.vb-quality {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: normal;
+    border: 1px solid var(--vb-line);
+    border-radius: 7px;
+    background: var(--vb-panel);
+    overflow: hidden;
+}
+.vb-quality-label {
+    padding: 4px 8px;
+    color: var(--vb-dim);
+    border-right: 1px solid var(--vb-line);
+}
+.vb-quality-opt {
+    font: inherit;
+    color: var(--vb-dim);
+    background: none;
+    border: 0;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+.vb-quality-opt + .vb-quality-opt {
+    border-left: 1px solid var(--vb-line);
+}
+.vb-quality-opt:hover {
+    color: var(--vb-text);
+}
+.vb-quality-opt.on {
+    color: var(--vb-bg);
+    background: var(--vb-accent);
+    cursor: default;
+}
+.vb-quality-opt:focus-visible {
+    outline: 2px solid var(--vb-accent);
+    outline-offset: -2px;
+}
+
 /* search page */
 body.search {
     margin: 0;
