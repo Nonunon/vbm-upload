@@ -13,7 +13,7 @@ use tokio_util::{
 use crate::{
     AppState,
     auth::LoggedInUser,
-    util::{Attachment, FilterCategory, SdkGetExt as _},
+    util::{Attachment, FilterCategory, SdkGetExt as _, replay_file_name},
 };
 
 #[derive(Deserialize, Debug)]
@@ -43,11 +43,13 @@ pub async fn zip(
     let mut tt: Option<i32> = None;
     let mut cfc: Option<i32> = None;
     let mut oid: Option<i32> = None;
+    let mut nameid: Option<i32> = None;
 
     let (field, filename_extra) = match category {
         FilterCategory::Territory => (&mut tt, format!("tt-{id}")),
         FilterCategory::CFC => (&mut cfc, format!("cfc-{id}")),
         FilterCategory::ActorOID => (&mut oid, format!("oid-{id}")),
+        FilterCategory::NameID => (&mut nameid, format!("nameid-{id}")),
     };
 
     *field = Some(id);
@@ -56,12 +58,15 @@ pub async fn zip(
         SELECT * FROM replay WHERE
             ($1::int IS NULL OR EXISTS(SELECT 1 FROM replay_territory tt WHERE tt.replay_id = replay.id AND tt.territory = $1)) AND
             ($2::int IS NULL OR EXISTS(SELECT 1 FROM replay_cfc cfc WHERE cfc.replay_id = replay.id AND cfc.cfc = $2)) AND
-            ($3::int IS NULL OR EXISTS(SELECT 1 FROM replay_actor a WHERE a.replay_id = replay.id AND a.oid = $3))
-            LIMIT $4
+            ($3::int IS NULL OR EXISTS(SELECT 1 FROM replay_actor a WHERE a.replay_id = replay.id AND a.oid = $3)) AND
+            ($4::int IS NULL OR EXISTS(SELECT 1 FROM replay_actor a WHERE a.replay_id = replay.id AND a.nameid = $4))
+            ORDER BY id DESC
+            LIMIT $5
         "#,
         tt,
         cfc,
         oid,
+        nameid,
         f.count.clamp(1, 50)
     ).fetch_all(&app.db).await?;
 
@@ -69,9 +74,12 @@ pub async fn zip(
 
     Ok(Attachment::new(
         filename,
-        zip_objects(
+        zip_named_objects(
             app,
-            matched.into_iter().map(|r| format!("blob/{}.log", r.path)),
+            matched.into_iter().map(|r| {
+                let name = replay_file_name(&r.path, r.player_class, r.player_level);
+                (format!("blob/{}.log", r.path), name)
+            }),
         ),
     )
     .content_type("application/zip"))
