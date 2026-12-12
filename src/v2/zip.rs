@@ -33,27 +33,12 @@ pub struct ZipV2 {
     pub id: i32,
 }
 
-#[axum::debug_handler]
 pub async fn zip(
     ZipV2 { category, id }: ZipV2,
     _: LoggedInUser,
     f: Query<Filters>,
     State(app): State<AppState>,
 ) -> crate::error::Result<Attachment> {
-    let mut tt: Option<i32> = None;
-    let mut cfc: Option<i32> = None;
-    let mut oid: Option<i32> = None;
-    let mut nameid: Option<i32> = None;
-
-    let (field, filename_extra) = match category {
-        FilterCategory::Territory => (&mut tt, format!("tt-{id}")),
-        FilterCategory::CFC => (&mut cfc, format!("cfc-{id}")),
-        FilterCategory::ActorOID => (&mut oid, format!("oid-{id}")),
-        FilterCategory::NameID => (&mut nameid, format!("nameid-{id}")),
-    };
-
-    *field = Some(id);
-
     let matched: Vec<_> = sqlx::query!(r#"
         SELECT * FROM replay WHERE
             ($1::int IS NULL OR EXISTS(SELECT 1 FROM replay_territory tt WHERE tt.replay_id = replay.id AND tt.territory = $1)) AND
@@ -63,18 +48,18 @@ pub async fn zip(
             ORDER BY id DESC
             LIMIT $5
         "#,
-        tt,
-        cfc,
-        oid,
-        nameid,
+        if category == FilterCategory::Territory { Some(id) } else { None },
+        if category == FilterCategory::CFC { Some(id) } else { None },
+        if category == FilterCategory::OID { Some(id) } else { None },
+        if category == FilterCategory::NameID { Some(id) } else { None },
         f.count.clamp(1, 50)
     ).fetch_all(&app.db).await?;
 
-    let filename = format!("logs-{filename_extra}.zip");
+    let filename = format!("logs-{category}-{id}.zip");
 
     Ok(Attachment::new(
         filename,
-        zip_named_objects(
+        zip_objects(
             app,
             matched.into_iter().map(|r| {
                 let name = replay_file_name(&r.path, r.player_class, r.player_level);
@@ -85,15 +70,7 @@ pub async fn zip(
     .content_type("application/zip"))
 }
 
-pub fn zip_objects<I: Iterator<Item = String> + Send + 'static>(
-    app: AppState,
-    entries: I,
-) -> impl Stream<Item = std::io::Result<Bytes>> {
-    zip_named_objects(app, entries.map(|k| (k.clone(), k)))
-}
-
-/// Like zip_objects, but each entry is (bucket key, name inside the zip).
-pub fn zip_named_objects<I: Iterator<Item = (String, String)> + Send + 'static>(
+pub fn zip_objects<I: Iterator<Item = (String, String)> + Send + 'static>(
     app: AppState,
     entries: I,
 ) -> impl Stream<Item = std::io::Result<Bytes>> {
@@ -112,13 +89,13 @@ pub fn zip_named_objects<I: Iterator<Item = (String, String)> + Send + 'static>(
     ReaderStream::new(reader)
 }
 
-pub async fn zip_entries<W: AsyncWrite + Unpin, I: IntoIterator<Item = (String, String)>>(
+pub async fn zip_entries<W: AsyncWrite + Unpin, I: Iterator<Item = (String, String)>>(
     bucket_name: &str,
     client: &aws_sdk_s3::Client,
     zw: &mut ZipFileWriter<W>,
     response: I,
 ) -> crate::error::Result<()> {
-    for (o, name) in response {
+    for (o, filename) in response {
         if let Some(data) = client
             .get_object()
             .bucket(bucket_name)
@@ -130,7 +107,7 @@ pub async fn zip_entries<W: AsyncWrite + Unpin, I: IntoIterator<Item = (String, 
             info!("zipping file {o}");
             let mut entry = zw
                 .write_entry_stream(ZipEntryBuilder::new(
-                    name.into(),
+                    filename.into(),
                     async_zip::Compression::Stored,
                 ))
                 .await?

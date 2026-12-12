@@ -43,12 +43,15 @@ body {
     background: var(--vb-bg);
     color: var(--vb-text);
 }
+
 ul.objects {
     list-style-type: none;
 }
+
 ul.objects li {
     margin: 1px;
 }
+
 a {
     text-decoration: none;
     color: var(--vb-accent);
@@ -400,4 +403,8 @@ nav.top a.on {
     .s-en {
         grid-column: 1 / -1;
     }
+}
+
+form {
+    display: inline;
 }

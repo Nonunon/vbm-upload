@@ -67,7 +67,7 @@ pub async fn replays(
     *match category {
         FilterCategory::Territory => &mut tt,
         FilterCategory::CFC => &mut cfc,
-        FilterCategory::ActorOID => &mut oid,
+        FilterCategory::OID => &mut oid,
         FilterCategory::NameID => &mut nameid,
     } = Some(id);
 

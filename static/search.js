@@ -1,6 +1,6 @@
 /* Replay search for /search (the "Fancy" view).
  * One filter at a time (a duty, zone or enemy), as the API takes one category and one id:
- * /api/facets, /api/replays/{cfc|tt|nameid}/{id}, and /zip/{category}/{id} for downloads.
+ * /api/facets, /api/replays/{cfc|tt|name}/{id}, and /zip/{category}/{id} for downloads.
  * Names names come from XIVAPI and are cached
  * in localStorage (game data doesn't change under an id, so the cache never expires;
  * bump NAMES_KEY to throw it away). */
@@ -81,16 +81,16 @@
   const nameOf = {
     cfc: (id) => cap(names.cfc[id]?.n) || "CFC " + id,
     tt: (id) => cap(names.terr[id]?.n) || "zone " + id,
-    nameid: (id) => cap(names.npc[id]?.n) || hex(id),
+    name: (id) => cap(names.npc[id]?.n) || hex(id),
   };
 
   /* ---------- state ---------- */
   // keys are the API's category names
-  const KINDS = { cfc: "Duty", tt: "Zone", nameid: "Enemy" };
+  const KINDS = { cfc: "Duty", tt: "Zone", name: "Enemy" };
   const ZIP_MAX = 50; // /zip/{category}/{id} sends at most this many, newest first
   const st = {
     facets: null,
-    counts: { cfc: new Map(), tt: new Map(), nameid: new Map() },
+    counts: { cfc: new Map(), tt: new Map(), name: new Map() },
     filter: null, // { kind, id }
     replays: [],
     next: null,
@@ -169,8 +169,8 @@
         else if (id === num) s = 100;
         else s = score(name, terms);
         if (s < 0) continue;
-        if (kind === "nameid" && !terms.length) continue; // search only, not browsed
-        if (kind === "nameid" && !names.npc[id]?.n && id !== num) continue; // nameless
+        if (kind === "name" && !terms.length) continue; // search only, not browsed
+        if (kind === "name" && !names.npc[id]?.n && id !== num) continue; // nameless
         hits.push({ kind, id, count, name, s, sub: kind === "cfc" ? names.cfc[id]?.t || "" : "" });
       }
       hits.sort((a, b) => b.s - a.s || b.count - a.count || a.name.localeCompare(b.name) || a.id - b.id);
@@ -198,7 +198,7 @@
       html += `<div class="s-opt${i === st.active ? " on" : ""}" role="option" data-i="${i}" aria-selected="${i === st.active}">
         <span class="s-name">${esc(h.name)}</span>
         ${h.sub ? `<span class="s-tag">${esc(h.sub)}</span>` : ""}
-        <span class="s-id">${h.kind === "nameid" ? hex(h.id) : h.id}</span>
+        <span class="s-id">${h.kind === "name" ? hex(h.id) : h.id}</span>
         <span class="s-count">${fmt(h.count)}</span>
       </div>`;
     });
@@ -381,7 +381,7 @@
   $res.addEventListener("click", (e) => {
     const en = e.target.closest(".s-enemy");
     if (en) {
-      st.filter = { kind: "nameid", id: +en.dataset.n };
+      st.filter = { kind: "name", id: +en.dataset.n };
       refresh();
       return;
     }
@@ -425,7 +425,7 @@
     try {
       const f = await getJSON("/api/facets");
       st.facets = f;
-      for (const [k, list] of [["cfc", f.cfcs], ["tt", f.territories], ["nameid", f.nameids]])
+      for (const [k, list] of [["cfc", f.cfcs], ["tt", f.territories], ["name", f.nameids]])
         st.counts[k] = new Map(list.map((c) => [c.id, c.count]));
       renderStat();
       renderAll();

@@ -49,7 +49,8 @@ pub async fn zip(
                 .contents
                 .unwrap()
                 .into_iter()
-                .filter_map(|c| c.key().map(|x| x.to_string())),
+                .filter_map(|c| c.key().map(|x| x.to_string()))
+                .map(|x| (x.clone(), x)),
         ),
     )
     .content_type("application/zip"))
