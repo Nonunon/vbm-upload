@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT player_class::int AS \"id!\", COUNT(*) AS \"count!\" FROM replay WHERE player_class IS NOT NULL GROUP BY player_class ORDER BY player_class",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "84126c6b5b39e022a7880a56b52a12ac1d752e21bb1a5088ecca4a4011c4747b"
+}

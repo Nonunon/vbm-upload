@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT nameid AS \"id!\", COUNT(DISTINCT replay_id) AS \"count!\" FROM replay_actor WHERE nameid IS NOT NULL GROUP BY nameid ORDER BY nameid",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "replay_actor",
+            "name": "nameid"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "df807ea651f37bbac717092d102c6f08c96d26a49b331ba00aa8e65bd1c70211"
+}

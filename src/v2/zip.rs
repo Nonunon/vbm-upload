@@ -81,6 +81,14 @@ pub fn zip_objects<I: Iterator<Item = String> + Send + 'static>(
     app: AppState,
     entries: I,
 ) -> impl Stream<Item = std::io::Result<Bytes>> {
+    zip_named_objects(app, entries.map(|k| (k.clone(), k)))
+}
+
+/// Like zip_objects, but each entry is (bucket key, name inside the zip).
+pub fn zip_named_objects<I: Iterator<Item = (String, String)> + Send + 'static>(
+    app: AppState,
+    entries: I,
+) -> impl Stream<Item = std::io::Result<Bytes>> {
     let (reader, writer) = tokio::io::simplex(64 * 1024);
 
     tokio::spawn(async move {
@@ -96,13 +104,13 @@ pub fn zip_objects<I: Iterator<Item = String> + Send + 'static>(
     ReaderStream::new(reader)
 }
 
-pub async fn zip_entries<W: AsyncWrite + Unpin, I: IntoIterator<Item = String>>(
+pub async fn zip_entries<W: AsyncWrite + Unpin, I: IntoIterator<Item = (String, String)>>(
     bucket_name: &str,
     client: &aws_sdk_s3::Client,
     zw: &mut ZipFileWriter<W>,
     response: I,
 ) -> crate::error::Result<()> {
-    for o in response {
+    for (o, name) in response {
         if let Some(data) = client
             .get_object()
             .bucket(bucket_name)
@@ -114,7 +122,7 @@ pub async fn zip_entries<W: AsyncWrite + Unpin, I: IntoIterator<Item = String>>(
             info!("zipping file {o}");
             let mut entry = zw
                 .write_entry_stream(ZipEntryBuilder::new(
-                    o.into(),
+                    name.into(),
                     async_zip::Compression::Stored,
                 ))
                 .await?

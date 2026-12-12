@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cfc AS \"id!\", COUNT(DISTINCT replay_id) AS \"count!\" FROM replay_cfc WHERE cfc IS NOT NULL GROUP BY cfc ORDER BY cfc",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "replay_cfc",
+            "name": "cfc"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "91b1c108b7c27cac86b0c6ae174dc1e1fba4742e1af9e5ba7ff343f1a37b68aa"
+}
