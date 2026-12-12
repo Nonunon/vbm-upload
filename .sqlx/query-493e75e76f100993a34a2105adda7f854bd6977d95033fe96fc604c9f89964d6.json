@@ -1,11 +1,11 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT territory AS \"id!\", COUNT(DISTINCT replay_id) AS \"count!\" FROM replay_territory WHERE territory IS NOT NULL GROUP BY territory ORDER BY territory",
+  "query": "SELECT territory AS id, COUNT(DISTINCT replay_id) AS \"count!\" FROM replay_territory GROUP BY territory ORDER BY territory",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id!",
+        "name": "id",
         "type_info": "Int4",
         "origin": {
           "Table": {
@@ -25,9 +25,9 @@
       "Left": []
     },
     "nullable": [
-      true,
+      false,
       null
     ]
   },
-  "hash": "b81451dfe85dec0c1b523ab417bbbf4b4ec0cfa82b4054c62d9b74a4eeb6dad2"
+  "hash": "493e75e76f100993a34a2105adda7f854bd6977d95033fe96fc604c9f89964d6"
 }

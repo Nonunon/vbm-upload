@@ -1,0 +1,97 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.path, r.player_class, r.player_level,\n            array(SELECT DISTINCT t.territory FROM replay_territory t WHERE t.replay_id = r.id ORDER BY 1) AS \"territories!\",\n            array(SELECT DISTINCT c.cfc FROM replay_cfc c WHERE c.replay_id = r.id ORDER BY 1) AS \"cfcs!\",\n            array(SELECT DISTINCT a.oid FROM replay_actor a WHERE a.replay_id = r.id ORDER BY 1) AS \"oids!\",\n            array(SELECT DISTINCT a.nameid FROM replay_actor a WHERE a.replay_id = r.id ORDER BY 1) AS \"nameids!\"\n        FROM replay r\n        WHERE ($1::int IS NULL OR EXISTS (SELECT 1 FROM replay_territory t WHERE t.replay_id = r.id AND t.territory = $1))\n          AND ($2::int IS NULL OR EXISTS (SELECT 1 FROM replay_cfc c WHERE c.replay_id = r.id AND c.cfc = $2))\n          AND ($3::int IS NULL OR EXISTS (SELECT 1 FROM replay_actor a WHERE a.replay_id = r.id AND a.oid = $3))\n          AND ($4::int IS NULL OR EXISTS (SELECT 1 FROM replay_actor a WHERE a.replay_id = r.id AND a.nameid = $4))\n          AND ($5::int IS NULL OR r.id < $5)\n        ORDER BY r.id DESC\n        LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "replay",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "path",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "replay",
+            "name": "path"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "player_class",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "replay",
+            "name": "player_class"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "player_level",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "replay",
+            "name": "player_level"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "territories!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "cfcs!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "oids!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "nameids!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "8c3cfb931e0c5338925f35c8e674d615479fa0ebf26fd91ff18a58d84eccbb07"
+}

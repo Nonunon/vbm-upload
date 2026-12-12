@@ -132,8 +132,7 @@ async fn main() -> std::io::Result<()> {
                 .typed_get(v2::zip::zip)
                 .typed_get(v2::search::page)
                 .typed_get(v2::search::replays)
-                .typed_get(v2::search::facets)
-                .typed_get(v2::search::zip),
+                .typed_get(v2::search::facets),
         )
         .merge(
             Router::new()
