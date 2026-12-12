@@ -57,7 +57,7 @@ pub async fn list(
 ) -> crate::error::Result<Markup> {
     let territories = sqlx::query!(
         r#"
-        SELECT territory as "territory!", count(*) as "count!"
+        SELECT territory, count(*) as "count!"
         FROM replay_territory
         GROUP BY territory
         ORDER BY "count!" DESC, territory ASC
@@ -67,7 +67,7 @@ pub async fn list(
     .await?;
     let cfcs = sqlx::query!(
         r#"
-        SELECT cfc as "cfc!", count(*) as "count!"
+        SELECT cfc, count(*) as "count!"
         FROM replay_cfc
         GROUP BY cfc
         ORDER BY "count!" DESC, cfc ASC

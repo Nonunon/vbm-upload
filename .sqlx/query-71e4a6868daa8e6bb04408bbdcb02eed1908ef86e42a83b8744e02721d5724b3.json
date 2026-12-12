@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT cfc as \"cfc!\", count(*) as \"count!\"\n        FROM replay_cfc\n        GROUP BY cfc\n        ORDER BY \"count!\" DESC, cfc ASC\n        ",
+  "query": "\n        SELECT territory, count(*) as \"count!\"\n        FROM replay_territory\n        GROUP BY territory\n        ORDER BY \"count!\" DESC, territory ASC\n        ",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "cfc!",
+        "name": "territory",
         "type_info": "Int4",
         "origin": {
           "Table": {
-            "table": "replay_cfc",
-            "name": "cfc"
+            "table": "replay_territory",
+            "name": "territory"
           }
         }
       },
@@ -25,9 +25,9 @@
       "Left": []
     },
     "nullable": [
-      true,
+      false,
       null
     ]
   },
-  "hash": "8edb1c7fd9213660a727df6cd9b16a363fee9c640e8f981e3895c22eca0d91b7"
+  "hash": "71e4a6868daa8e6bb04408bbdcb02eed1908ef86e42a83b8744e02721d5724b3"
 }
