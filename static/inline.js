@@ -73,6 +73,10 @@ document.querySelectorAll("[data-field]").forEach((el) => {
 });
 
 (async () => {
+  // Potato view (static/quality.js): keep the raw ids, skip the XIVAPI lookups
+  if (localStorage.getItem("vbm.quality") === "potato")
+    return;
+
   await Promise.all(Object.entries(nodes).map(async ([k,v]) => {
     const resolved = await getFromXivapi(k, new Set(Object.keys(v)));
 

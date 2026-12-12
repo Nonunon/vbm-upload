@@ -1,35 +1,43 @@
-/* Quality switch: Classic is the plain server page at /, Fancy is the search page at /search.
- * The choice is saved per browser. The inline BOOT script in <head> sends a Fancy browser
- * from / to /search before first paint, so Classic stays the default and needs no JS. */
+/* View switch: Classic | Fancy | Potato, saved per browser.
+ * Classic is the plain server page at / (the default, needs no JS).
+ * Fancy is the search page at /search; the inline BOOT script in <head> sends a Fancy browser
+ * from / to /search before first paint.
+ * Potato is Classic with raw ids: static/inline.js skips its XIVAPI name lookups. */
 (() => {
   const KEY = "vbm.quality";
-  const fancy = location.pathname === "/search";
+  const read = () => {
+    try {
+      const q = localStorage.getItem(KEY);
+      return q === "fancy" || q === "potato" ? q : "classic";
+    } catch {
+      return "classic";
+    }
+  };
+  const set = (mode) => {
+    try {
+      if (mode === "classic") localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, mode);
+    } catch {}
+  };
+
+  const onSearch = location.pathname === "/search";
+  // what this page is showing right now
+  const current = onSearch ? "fancy" : read() === "potato" ? "potato" : "classic";
 
   const slot = document.querySelector("nav.top") || document.querySelector("h1");
   if (!slot || slot.querySelector(".vb-quality")) return;
 
-  const set = (mode) => {
-    try {
-      if (mode === "fancy") localStorage.setItem(KEY, "fancy");
-      else localStorage.removeItem(KEY);
-    } catch {}
-  };
-
   const wrap = document.createElement("span");
   wrap.className = "vb-quality";
   wrap.setAttribute("role", "group");
-  wrap.setAttribute("aria-label", "Quality");
+  wrap.setAttribute("aria-label", "View");
 
-  const label = document.createElement("span");
-  label.className = "vb-quality-label";
-  label.textContent = "Quality";
-  wrap.appendChild(label);
-
-  for (const [mode, text, href] of [
-    ["classic", "Classic", "/"],
-    ["fancy", "Fancy", "/search"],
+  for (const [mode, text] of [
+    ["classic", "Classic"],
+    ["fancy", "Fancy"],
+    ["potato", "Potato"],
   ]) {
-    const on = (mode === "fancy") === fancy;
+    const on = mode === current;
     const b = document.createElement("button");
     b.type = "button";
     b.className = "vb-quality-opt" + (on ? " on" : "");
@@ -37,7 +45,10 @@
     b.setAttribute("aria-pressed", String(on));
     b.addEventListener("click", () => {
       set(mode);
-      if (!on) location.href = href;
+      if (on) return;
+      if (mode === "fancy") location.href = "/search";
+      else if (onSearch) location.href = "/";
+      else location.reload(); // Classic <-> Potato on a server page: redraw with or without names
     });
     wrap.appendChild(b);
   }
