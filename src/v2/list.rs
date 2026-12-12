@@ -1,6 +1,6 @@
 use axum::extract::State;
 use axum_extra::routing::TypedPath;
-use maud::{DOCTYPE, Markup, html};
+use maud::{DOCTYPE, Markup, PreEscaped, html};
 use serde::Deserialize;
 
 use crate::{
@@ -11,6 +11,9 @@ use crate::{
     v2::zip::ZipV2,
 };
 
+/// Runs before first paint so a saved light/dark choice never flashes the other theme.
+pub const THEME_BOOT: &str = r#"try{var t=localStorage.getItem("vbm.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}"#;
+
 fn webpage_impl(root: &'static str, body: Markup) -> Markup {
     html! {
         (DOCTYPE)
@@ -18,7 +21,9 @@ fn webpage_impl(root: &'static str, body: Markup) -> Markup {
             head {
                 meta charset="utf-8";
                 title { "vbm-upload" }
-                style type="text/css" { (include_str!("../../static/style.css")) }
+                script { (PreEscaped(THEME_BOOT)) }
+                style type="text/css" { (PreEscaped(include_str!("../../static/style.css"))) }
+                script src="/static/theme.js" defer {}
                 // script src="/static/amixan-browser.user.js" defer {}
                 // script src="/static/listing-browser.js" defer {}
                 script src="/static/inline.js" defer {}

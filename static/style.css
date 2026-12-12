@@ -1,5 +1,47 @@
+/* Theme: follows the system unless the toggle (static/theme.js) picked one. */
+:root {
+    color-scheme: light;
+    --vb-bg: #f6f7f9;
+    --vb-panel: #ffffff;
+    --vb-panel2: #eef1f4;
+    --vb-line: #dde1e6;
+    --vb-text: #1d232b;
+    --vb-dim: #66707c;
+    --vb-accent: #1f6feb;
+    --vb-accent-soft: #1f6feb1f;
+    --vb-warn: #b54708;
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --vb-bg: #0f1216;
+    --vb-panel: #171c23;
+    --vb-panel2: #1e252f;
+    --vb-line: #262d38;
+    --vb-text: #d7dce2;
+    --vb-dim: #7d8794;
+    --vb-accent: #6cb6ff;
+    --vb-accent-soft: #6cb6ff26;
+    --vb-warn: #ffb86b;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --vb-bg: #0f1216;
+        --vb-panel: #171c23;
+        --vb-panel2: #1e252f;
+        --vb-line: #262d38;
+        --vb-text: #d7dce2;
+        --vb-dim: #7d8794;
+        --vb-accent: #6cb6ff;
+        --vb-accent-soft: #6cb6ff26;
+        --vb-warn: #ffb86b;
+    }
+}
+
 body {
     font-family: monospace;
+    background: var(--vb-bg);
+    color: var(--vb-text);
 }
 ul.objects {
     list-style-type: none;
@@ -9,4 +51,55 @@ ul.objects li {
 }
 a {
     text-decoration: none;
+    color: var(--vb-accent);
+}
+a:hover {
+    text-decoration: underline;
+}
+h1 a {
+    color: inherit;
+}
+h1 .searchlink {
+    font-size: 0.55em;
+    vertical-align: middle;
+    color: var(--vb-accent);
+}
+
+/* shared buttons */
+.vb-btn {
+    font: inherit;
+    font-size: 13px;
+    color: var(--vb-text);
+    background: var(--vb-panel);
+    border: 1px solid var(--vb-line);
+    border-radius: 7px;
+    padding: 4px 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.vb-btn:hover {
+    border-color: var(--vb-accent);
+    text-decoration: none;
+}
+.vb-btn:focus-visible {
+    outline: 2px solid var(--vb-accent);
+    outline-offset: 1px;
+}
+.vb-btn.primary {
+    background: var(--vb-accent);
+    border-color: var(--vb-accent);
+    color: var(--vb-bg);
+}
+.vb-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    pointer-events: none;
+}
+h1 .vb-theme {
+    font-size: 13px;
+    vertical-align: middle;
+    margin-left: 8px;
 }
