@@ -145,11 +145,13 @@ h1 .vb-theme {
 body.search {
     margin: 0;
 }
+/* laid out like the h1 on the server pages, so the theme toggle and view switch
+   sit in the same spot on every page */
 nav.top {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 12px 20px;
+    gap: 8px;
+    padding: 17px 20px 13px 8px;
     border-bottom: 1px solid var(--vb-line);
     background: var(--vb-panel);
     font-size: 15px;
@@ -160,13 +162,18 @@ nav.top a {
 nav.top a:first-child {
     color: var(--vb-text);
     font-weight: bold;
-    font-size: 18px;
+    font-size: 26px; /* the h1 on server pages: 2em of the 13px monospace default */
+    margin-right: 2px;
+}
+nav.top a:not(:first-child) {
+    order: 1;
+    margin-left: auto;
+}
+nav.top .vb-quality {
+    margin-left: 0;
 }
 nav.top a.on {
     color: var(--vb-accent);
-}
-nav.top .vb-theme {
-    margin-left: auto;
 }
 #app {
     max-width: 1100px;
