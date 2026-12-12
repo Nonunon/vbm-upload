@@ -27,7 +27,10 @@ const JOBS: [&str; 44] = [
 ];
 
 fn job_name(class: i16) -> Option<&'static str> {
-    usize::try_from(class).ok().and_then(|c| JOBS.get(c)).copied()
+    usize::try_from(class)
+        .ok()
+        .and_then(|c| JOBS.get(c))
+        .copied()
 }
 
 /// Filters shared by the replay search and the zip download.
