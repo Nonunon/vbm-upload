@@ -63,7 +63,7 @@ pub async fn upload_single<S: Stream<Item = crate::error::Result<Bytes>> + Unpin
 
     let (read, mut write) = tokio::io::simplex(BUF_MAX);
 
-    let classify = tokio::spawn(async { Classifier::run(read).await });
+    let classify = tokio::spawn(Classifier::run(read));
 
     debug!("starting upload for {key}");
     let upload_res = state

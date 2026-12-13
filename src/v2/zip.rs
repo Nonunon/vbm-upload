@@ -54,15 +54,15 @@ pub async fn zip(
         f.count.clamp(1, 50)
     ).fetch_all(&app.db).await?;
 
-    let filename = format!("logs-{category}-{id}.zip");
+    let zip_name = format!("logs-{category}-{id}.zip");
 
     Ok(Attachment::new(
-        filename,
+        zip_name,
         zip_objects(
             app,
             matched.into_iter().map(|r| {
-                let filename = format!("{}.log", r.path);
-                (format!("blob/{filename}"), filename)
+                let blob_name = format!("{}.log", r.path);
+                (format!("blob/{blob_name}"), blob_name)
             }),
         ),
     )
