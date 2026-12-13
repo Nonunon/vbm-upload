@@ -78,7 +78,10 @@ pub async fn upload_single<S: Stream<Item = crate::error::Result<Bytes>> + Unpin
         .expect("upload_id is missing")
         .to_string();
 
+    let mut size_total = 0i32;
+
     let mut upload_part = async |buf: &mut BytesMut, i: i32| -> crate::error::Result<()> {
+        size_total += buf.len() as i32;
         let upload_part_res = state
             .s3
             .upload_part()
@@ -137,11 +140,12 @@ pub async fn upload_single<S: Stream<Item = crate::error::Result<Bytes>> + Unpin
                 debug!("finished {key} upload");
 
                 let id = sqlx::query!(
-                    r#"INSERT INTO replay (path, player_class, player_level)
-                        VALUES ($1, $2, $3) RETURNING (id)"#,
+                    r#"INSERT INTO replay (path, player_class, player_level, filesize)
+                        VALUES ($1, $2, $3, $4) RETURNING (id)"#,
                     &uuid,
                     c.player.map(|p| p.class as i16),
-                    c.player.map(|p| p.level as i16)
+                    c.player.map(|p| p.level as i16),
+                    size_total
                 )
                 .fetch_one(&state.db)
                 .await?

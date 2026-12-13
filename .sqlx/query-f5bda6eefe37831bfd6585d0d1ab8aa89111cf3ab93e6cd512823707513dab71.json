@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO replay (path, player_class, player_level)\n                        VALUES ($1, $2, $3) RETURNING (id)",
+  "query": "INSERT INTO replay (path, player_class, player_level, filesize)\n                        VALUES ($1, $2, $3, $4) RETURNING (id)",
   "describe": {
     "columns": [
       {
@@ -19,12 +19,13 @@
       "Left": [
         "Varchar",
         "Int2",
-        "Int2"
+        "Int2",
+        "Int4"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "2bb5e4e75916928a7a95114dd895ea6c5f8aeeaeac7f1a81a294436800f767ed"
+  "hash": "f5bda6eefe37831bfd6585d0d1ab8aa89111cf3ab93e6cd512823707513dab71"
 }

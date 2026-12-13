@@ -46,6 +46,17 @@
             "name": "player_level"
           }
         }
+      },
+      {
+        "ordinal": 4,
+        "name": "filesize",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "replay",
+            "name": "filesize"
+          }
+        }
       }
     ],
     "parameters": {
@@ -61,7 +72,8 @@
       false,
       false,
       true,
-      true
+      true,
+      false
     ]
   },
   "hash": "42950492a77f172dbad1f228ad46452e31ad5121af78f80b2c8b9502b483f09f"
