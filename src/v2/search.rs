@@ -1,18 +1,14 @@
-use axum::{
-    Json,
-    extract::{Query, State},
-};
+use axum::Json;
+use axum::extract::{Query, State};
 use axum_extra::routing::TypedPath;
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    AppState,
-    auth::LoggedInUser,
-    error::Result,
-    util::{FilterCategory, job_name},
-    v2::list::BOOT,
-};
+use crate::AppState;
+use crate::auth::LoggedInUser;
+use crate::error::Result;
+use crate::util::{FilterCategory, job_name};
+use crate::v2::list::BOOT;
 
 const PAGE_DEFAULT: i64 = 200;
 const PAGE_MAX: i64 = 1000;
@@ -22,7 +18,8 @@ pub struct Replay {
     pub id: i32,
     /// the replay's uuid, as stored in replay.path; the log is at /raw/{uuid}
     pub uuid: String,
-    /// recorder's job abbreviation (WAR, BLM...) and level, when the classifier found them
+    /// recorder's job abbreviation (WAR, BLM...) and level, when the classifier
+    /// found them
     pub job: Option<&'static str>,
     pub level: Option<i16>,
     pub territories: Vec<i32>,
@@ -123,8 +120,8 @@ pub struct Count {
     pub count: i64,
 }
 
-/// Everything the search box can match on, with how many replays have each value.
-/// Names are not stored, the page looks them up itself.
+/// Everything the search box can match on, with how many replays have each value. Names are not
+/// stored, the page looks them up itself.
 #[derive(Debug, Serialize)]
 pub struct Facets {
     pub total: i64,

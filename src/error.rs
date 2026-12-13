@@ -1,9 +1,9 @@
 use async_zip::error::ZipError;
 use aws_sdk_s3::error::SdkError;
-use axum::{
-    http::{StatusCode, header::InvalidHeaderValue},
-    response::{IntoResponse, Redirect},
-};
+use aws_sdk_s3::primitives::ByteStreamError;
+use axum::http::StatusCode;
+use axum::http::header::InvalidHeaderValue;
+use axum::response::{IntoResponse, Redirect};
 use axum_extra::extract::multipart::MultipartError;
 use oauth2::{RequestTokenError, reqwest};
 use std::error::Error as StdError;
@@ -60,6 +60,7 @@ impl_other!(std::io::Error);
 impl_other!(MultipartError);
 impl_other!(serde_json::Error);
 impl_other!(tower_sessions::session::Error);
+impl_other!(ByteStreamError);
 impl_other!(ZipError);
 
 impl IntoResponse for VbmError {

@@ -1,8 +1,11 @@
-use axum::{extract::State, response::Redirect};
+use axum::extract::State;
+use axum::response::Redirect;
 use axum_extra::routing::TypedPath;
 use serde::Deserialize;
 
-use crate::{AppState, auth::LoggedInUser, util::FilterCategory};
+use crate::AppState;
+use crate::auth::LoggedInUser;
+use crate::util::FilterCategory;
 
 #[derive(Deserialize, TypedPath)]
 #[typed_path("/delete/{category}/{id}")]

@@ -1,5 +1,5 @@
 #[macro_use]
-extern crate log;
+extern crate tracing;
 
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -11,10 +11,8 @@ use axum::response::Redirect;
 use axum::routing::get;
 use axum::{Router, ServiceExt};
 use axum_extra::routing::RouterExt;
-use env_logger::Env;
 use oauth2::PkceCodeVerifier;
 use oauth2::reqwest::ClientBuilder;
-use serde::Deserialize;
 use sqlx::postgres::PgConnectOptions;
 use sqlx::{ConnectOptions, PgPool};
 use tokio::sync::Mutex;
@@ -51,23 +49,29 @@ struct AppState {
     pub auth: Arc<Mutex<HashMap<String, PkceCodeVerifier>>>,
     pub http: oauth2::reqwest::Client,
     pub bucket_name: String,
-    pub known_users: KnownUsers,
+    pub known_users: Arc<Vec<String>>,
     pub enforce_auth: bool,
-}
-
-#[derive(Debug, Deserialize, Clone)]
-struct KnownUsers {
-    users: Arc<Vec<String>>,
 }
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
-    env_logger::init_from_env(Env::default().default_filter_or("info"));
+    tracing_subscriber::fmt::init();
 
-    let url_txt =
-        std::env::var("VBM_DATABASE_URL").unwrap_or_else(|_| "postgres://vbm@database/vbm".into());
+    let enforce_auth = !matches!(std::env::var("VBM_DISABLE_AUTH").as_deref(), Ok("true"));
+    let known_users = if enforce_auth {
+        Arc::new(
+            std::env::var("VBM_TRUSTED_USERS")
+                .expect("VBM_TRUSTED_USERS must be set unless VBM_DISABLE_AUTH=true")
+                .split(' ')
+                .map(|s| s.to_string())
+                .collect::<Vec<_>>(),
+        )
+    } else {
+        warn!("VBM_DISABLE_AUTH is set - any client can access any endpoint");
+        Default::default()
+    };
 
-    let mut url = Url::parse(&url_txt).expect("Failed to parse database URL");
+    let mut url = Url::parse("postgres://vbm@database/vbm").expect("Failed to parse database URL");
 
     if let Ok(env) = std::env::var("POSTGRES_PASSWORD") {
         url.set_password(Some(env.as_str()))
@@ -86,11 +90,6 @@ async fn main() -> std::io::Result<()> {
 
     let client = aws_sdk_s3::Client::new(&config);
 
-    let known_users = toml::from_str::<KnownUsers>(
-        &std::fs::read_to_string("users.toml").expect("users.toml missing"),
-    )
-    .unwrap();
-
     let appstate = AppState {
         s3: client,
         db,
@@ -101,7 +100,7 @@ async fn main() -> std::io::Result<()> {
             .expect("http client init failure"),
         bucket_name: std::env::var("BUCKET_NAME").expect("BUCKET_NAME not set"),
         known_users,
-        enforce_auth: std::env::var("VBM_DISABLE_AUTH").is_err(),
+        enforce_auth,
     };
 
     if let Some(subcommand) = std::env::args().into_iter().nth(1) {
@@ -148,8 +147,8 @@ async fn main() -> std::io::Result<()> {
                 .typed_get(v1::zip::zip),
         )
         .nest_service("/static", ServeDir::new("static"))
-        .layer(session_layer)
         .layer(TraceLayer::new_for_http())
+        .layer(session_layer)
         .with_state(appstate);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await?;

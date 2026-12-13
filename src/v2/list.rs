@@ -3,16 +3,15 @@ use axum_extra::routing::TypedPath;
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 use serde::Deserialize;
 
-use crate::{
-    AppState,
-    auth::LoggedInUser,
-    stream::ByteStreamStream,
-    util::{Attachment, FilterCategory, OptionExt as _, SdkGetExt as _},
-    v2::{delete::DeleteV2, zip::ZipV2},
-};
+use crate::AppState;
+use crate::auth::LoggedInUser;
+use crate::stream::ByteStreamExt;
+use crate::util::{Attachment, FilterCategory, OptionExt as _, SdkGetExt as _};
+use crate::v2::delete::DeleteV2;
+use crate::v2::zip::ZipV2;
 
-/// Runs before first paint: applies a saved light/dark choice so the other theme never flashes,
-/// and sends a browser that picked the Fancy view from / to /search (static/quality.js).
+/// Runs before first paint: applies a saved light/dark choice so the other theme never flashes, and
+/// sends a browser that picked the Fancy view from / to /search (static/quality.js).
 pub const BOOT: &str = r#"try{var t=localStorage.getItem("vbm.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(location.pathname==="/"&&localStorage.getItem("vbm.quality")==="fancy")location.replace("/search"+location.hash)}catch(e){}"#;
 
 fn webpage_impl(root: &'static str, body: Markup) -> Markup {
@@ -114,16 +113,15 @@ pub async fn raw(
 ) -> crate::error::Result<Attachment> {
     Ok(Attachment::new(
         format!("{key}.log"),
-        ByteStreamStream::new(
-            app.s3
-                .get_object()
-                .bucket(&app.bucket_name)
-                .key(format!("blob/{key}.log"))
-                .send()
-                .await
-                .optional()?
-                .or_404()?
-                .body,
-        ),
+        app.s3
+            .get_object()
+            .bucket(&app.bucket_name)
+            .key(format!("blob/{key}.log"))
+            .send()
+            .await
+            .optional()?
+            .or_404()?
+            .body
+            .into_stream(),
     ))
 }

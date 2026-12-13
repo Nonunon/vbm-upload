@@ -9,6 +9,7 @@ use futures_core::Stream;
 use futures_util::TryStreamExt as _;
 use serde::Deserialize;
 use tokio::io::AsyncWriteExt;
+use tracing::instrument;
 use uuid::Uuid;
 
 use crate::AppState;
@@ -52,20 +53,21 @@ pub async fn put_upload(
     Ok((StatusCode::CREATED, "OK"))
 }
 
-pub async fn upload_single<S: Stream<Item = crate::error::Result<Bytes>> + Unpin>(
+#[instrument(skip_all)]
+pub async fn upload_single<S: Stream<Item = crate::error::Result<Bytes>>>(
     state: &AppState,
-    mut body: S,
+    body: S,
 ) -> crate::error::Result<()> {
     let uuid = Uuid::new_v4().to_string();
     let key = format!("blob/{uuid}.log");
     let mut parts = vec![];
     let mut i = 1i32;
+    let mut body = std::pin::pin!(body);
 
     let (read, mut write) = tokio::io::simplex(BUF_MAX);
 
     let classify = tokio::spawn(Classifier::run(read));
 
-    debug!("starting upload for {key}");
     let upload_res = state
         .s3
         .create_multipart_upload()
@@ -137,7 +139,6 @@ pub async fn upload_single<S: Stream<Item = crate::error::Result<Bytes>> + Unpin
                     .upload_id(upload_id)
                     .send()
                     .await?;
-                debug!("finished {key} upload");
 
                 let id = sqlx::query!(
                     r#"INSERT INTO replay (path, player_class, player_level, filesize)

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::AppState;
 use crate::auth::LoggedInUser;
 use crate::error::Result;
-use crate::stream::ByteStreamStream;
+use crate::stream::ByteStreamExt;
 use crate::util::{OptionExt, RefstrExt as _, SdkGetExt};
 use crate::v1::zip::ZipV1;
 use crate::v2::list::webpage_v1;
@@ -123,7 +123,5 @@ pub async fn raw(
         .optional()?
         .or_404()?;
 
-    Ok(Response::new(Body::from_stream(ByteStreamStream::new(
-        obj.body,
-    ))))
+    Ok(Response::new(Body::from_stream(obj.body.into_stream())))
 }

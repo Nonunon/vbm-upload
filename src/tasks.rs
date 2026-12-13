@@ -1,12 +1,10 @@
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use aws_sdk_s3::types::ObjectAttributes;
-use futures_util::TryStreamExt as _;
 
-use crate::{AppState, stream::ByteStreamStream};
+use crate::AppState;
+use crate::stream::ByteStreamExt;
 
 pub async fn v2_migrate(state: AppState) -> crate::error::Result<()> {
     let mut token: Option<String> = None;
@@ -98,12 +96,7 @@ async fn upload_page(
             contents.content_length.unwrap_or(0)
         );
 
-        crate::v2::upload::upload_single(
-            &state,
-            ByteStreamStream::new(contents.body)
-                .map_err(|e| crate::error::VbmError::Other(e.into())),
-        )
-        .await?;
+        crate::v2::upload::upload_single(&state, contents.body.into_stream()).await?;
 
         state
             .s3

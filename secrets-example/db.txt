@@ -1,0 +1,2 @@
+# Doesn't need to be set for the dev environment, since the postgres instance uses trust auth.
+POSTGRES_PASSWORD=generate something random

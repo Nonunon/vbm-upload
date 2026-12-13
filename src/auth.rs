@@ -29,7 +29,7 @@ impl FromRequestParts<AppState> for LoggedInUser {
         let session = Session::from_request_parts(parts, state).await?;
         match session.get::<LoggedInUser>("user").await {
             Ok(Some(l)) => {
-                if state.known_users.users.contains(&l.0) {
+                if state.known_users.contains(&l.0) {
                     Ok(l)
                 } else {
                     Err(VbmError::Forbidden)
@@ -114,17 +114,7 @@ pub async fn callback(
 
     let obj = serde_json::from_str::<DiscordWhoami>(&body)?;
 
-    info!(
-        "user was already {:?}",
-        session.get::<LoggedInUser>("user").await?
-    );
-
     session.insert("user", LoggedInUser(obj.username)).await?;
-
-    info!(
-        "user was set to {:?}",
-        session.get::<LoggedInUser>("user").await?
-    );
 
     Ok(Redirect::to("/"))
 }

@@ -1,16 +1,12 @@
 use std::fmt::Display;
 
-use aws_sdk_s3::{
-    config::http::HttpResponse, error::SdkError, operation::get_object::GetObjectError,
-};
-use axum::{
-    body::Body,
-    http::{
-        HeaderValue,
-        header::{CONTENT_DISPOSITION, CONTENT_TYPE},
-    },
-    response::{IntoResponse, Response},
-};
+use aws_sdk_s3::config::http::HttpResponse;
+use aws_sdk_s3::error::SdkError;
+use aws_sdk_s3::operation::get_object::GetObjectError;
+use axum::body::Body;
+use axum::http::HeaderValue;
+use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
+use axum::response::{IntoResponse, Response};
 use bytes::Bytes;
 use extend::ext;
 use futures_core::TryStream;
@@ -105,8 +101,8 @@ pub fn job_name(class: i16) -> Option<&'static str> {
         .copied()
 }
 
-/// File name for a v2 replay outside the bucket (zip entries, downloads): WAR100_<uuid>.log
-/// when the classifier found the recorder's job, else <uuid>.log. Never the blob/ prefix.
+/// File name for a v2 replay outside the bucket (zip entries, downloads): WAR100_<uuid>.log when
+/// the classifier found the recorder's job, else <uuid>.log. Never the blob/ prefix.
 pub fn replay_file_name(uuid: &str, class: Option<i16>, level: Option<i16>) -> String {
     match (class.and_then(job_name), level) {
         (Some(j), Some(l)) => format!("{j}{l}_{uuid}.log"),
@@ -147,13 +143,13 @@ impl IntoResponse for Attachment {
             CONTENT_TYPE,
             HeaderValue::from_str(&self.content_type).unwrap(),
         );
-        let x = dbg!(format!(
+        let x = format!(
             "attachment; filename*=UTF-8''{}",
             axum_extra::__private::utf8_percent_encode(
                 &self.filename,
                 axum_extra::__private::PATH_SEGMENT
             )
-        ));
+        );
         resp.headers_mut()
             .insert(CONTENT_DISPOSITION, HeaderValue::from_str(&x).unwrap());
 

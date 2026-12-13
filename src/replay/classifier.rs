@@ -1,7 +1,5 @@
-use std::{
-    collections::{HashMap, HashSet},
-    pin::Pin,
-};
+use std::collections::{HashMap, HashSet};
+use std::pin::Pin;
 
 use async_compression::tokio::bufread::BrotliDecoder;
 use thiserror::Error;
@@ -69,8 +67,8 @@ impl Classifier {
             _ => return Err(ClassifierError::UnrecognizedHeader(magic)),
         };
 
-        // the first player actor in a log is often someone else in the party, so
-        // remember them all and pick the one the party list puts in slot 0
+        // the first player actor in a log is often someone else in the party, so remember them all
+        // and pick the one the party list puts in slot 0
         let mut players: HashMap<u64, Player> = HashMap::new();
         let mut recorder: Option<u64> = None;
 
@@ -113,7 +111,7 @@ impl Classifier {
 
 #[tokio::test]
 async fn test_classifier() -> Result<(), Box<dyn std::error::Error>> {
-    env_logger::init_from_env(env_logger::Env::default().default_filter_or("debug"));
+    tracing_subscriber::fmt::init();
 
     let contents = tokio::fs::File::open("tests/DunScaith_BLM100_2026_12_03_21_21_31.log").await?;
 

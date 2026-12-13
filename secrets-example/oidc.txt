@@ -1,0 +1,7 @@
+# These only need to be set if you want to test the authentication flow.
+# If you do, be sure to `unset VBM_DISABLE_AUTH` before running the server exe.
+OID_CLIENT_ID=client id here
+OID_CLIENT_SECRET=secret here
+
+# Discord usernames - these are fetched from the OAuth endpoint. Ignored when auth flow is disabled.
+VBM_TRUSTED_USERS=user1 user2 user3

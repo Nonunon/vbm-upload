@@ -9,12 +9,11 @@ async-compression = { version = "0.4.54", features = ["brotli", "tokio"] }
 async_zip = { version = "0.0.19", features = ["tokio"] }
 aws-config = { version = "1.8.11", features = ["behavior-version-latest"] }
 aws-sdk-s3 = "1.84.0"
-aws-smithy-types = { version = "1.9.5", features = ["byte-stream-poll-next"] }
+aws-smithy-types = "1.9.5"
 axum = { version = "0.8.9", features = ["macros"] }
 axum-extra = { version = "0.12.6", features = ["error-response", "multipart", "typed-routing"] }
 bytes = "1.12.2"
 ctrlc = "3.5.4"
-env_logger = "0.11.12"
 extend = "1.2.0"
 eyre = "0.6.14"
 form_urlencoded = "1.2.3"
@@ -39,10 +38,11 @@ thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["io-util", "rt-multi-thread", "sync"] }
 tokio-stream = "0.1.19"
 tokio-util = { version = "0.7.20", features = ["compat", "io"] }
-toml = "1.2.3"
 tower-http = { version = "0.7.1", features = ["fs", "normalize-path", "trace"] }
 tower-layer = "0.3.3"
 tower-sessions = "0.15.0"
 tower-sessions-file-store = "0.3.0"
+tracing = "0.1.44"
+tracing-subscriber = "0.3.23"
 url = "2.5.9"
 uuid = { version = "1.29.3", features = ["v4"] }

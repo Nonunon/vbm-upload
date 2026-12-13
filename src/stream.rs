@@ -1,28 +1,15 @@
-use aws_sdk_s3::primitives::{ByteStream, ByteStreamError};
+use aws_sdk_s3::primitives::ByteStream;
 use axum::body::Bytes;
+use extend::ext;
 use futures_core::Stream;
-use pin_project_lite::pin_project;
 
-pin_project! {
-    pub struct ByteStreamStream {
-        #[pin]
-        inner: ByteStream
-    }
-}
+use crate::error::VbmError;
 
-impl ByteStreamStream {
-    pub fn new(b: ByteStream) -> Self {
-        Self { inner: b }
-    }
-}
-
-impl Stream for ByteStreamStream {
-    type Item = Result<Bytes, ByteStreamError>;
-
-    fn poll_next(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Option<Self::Item>> {
-        ByteStream::poll_next(self.project().inner, cx)
+#[ext]
+pub impl ByteStream {
+    fn into_stream(self) -> impl Stream<Item = Result<Bytes, VbmError>> {
+        futures_util::stream::try_unfold(self, async |mut stream| {
+            Ok(stream.try_next().await?.map(|v| (v, stream)))
+        })
     }
 }

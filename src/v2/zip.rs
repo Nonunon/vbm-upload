@@ -1,20 +1,17 @@
-use async_zip::{ZipEntryBuilder, tokio::write::ZipFileWriter};
+use async_zip::ZipEntryBuilder;
+use async_zip::tokio::write::ZipFileWriter;
 use axum::extract::{Query, State};
 use axum_extra::routing::TypedPath;
 use bytes::Bytes;
 use futures_core::Stream;
 use serde::Deserialize;
 use tokio::io::{AsyncWrite, AsyncWriteExt as _};
-use tokio_util::{
-    compat::{FuturesAsyncWriteCompatExt as _, TokioAsyncWriteCompatExt as _},
-    io::ReaderStream,
-};
+use tokio_util::compat::{FuturesAsyncWriteCompatExt as _, TokioAsyncWriteCompatExt as _};
+use tokio_util::io::ReaderStream;
 
-use crate::{
-    AppState,
-    auth::LoggedInUser,
-    util::{Attachment, FilterCategory, SdkGetExt as _, replay_file_name},
-};
+use crate::AppState;
+use crate::auth::LoggedInUser;
+use crate::util::{Attachment, FilterCategory, SdkGetExt as _, replay_file_name};
 
 #[derive(Deserialize, Debug)]
 pub struct Filters {
@@ -89,6 +86,7 @@ pub fn zip_objects<I: Iterator<Item = (String, String)> + Send + 'static>(
     ReaderStream::new(reader)
 }
 
+#[instrument(skip_all)]
 pub async fn zip_entries<W: AsyncWrite + Unpin, I: Iterator<Item = (String, String)>>(
     bucket_name: &str,
     client: &aws_sdk_s3::Client,
@@ -104,7 +102,7 @@ pub async fn zip_entries<W: AsyncWrite + Unpin, I: Iterator<Item = (String, Stri
             .await
             .optional()?
         {
-            info!("zipping file {o}");
+            debug!("zipping file {o}");
             let mut entry = zw
                 .write_entry_stream(ZipEntryBuilder::new(
                     filename.into(),
@@ -113,10 +111,10 @@ pub async fn zip_entries<W: AsyncWrite + Unpin, I: Iterator<Item = (String, Stri
                 .await?
                 .compat_write();
             let bytes = tokio::io::copy(&mut data.body.into_async_read(), &mut entry).await?;
-            info!("wrote {bytes} bytes");
+            debug!("wrote {bytes} bytes");
             entry.into_inner().close().await?;
         } else {
-            info!("skipping file {o} (missing from bucket)");
+            debug!("skipping file {o} (missing from bucket)");
         }
     }
 
