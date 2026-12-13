@@ -1,6 +1,6 @@
 use axum::extract::State;
 use axum_extra::routing::TypedPath;
-use maud::{DOCTYPE, Markup, html};
+use maud::{DOCTYPE, Markup, PreEscaped, html};
 use serde::Deserialize;
 
 use crate::{
@@ -11,6 +11,10 @@ use crate::{
     v2::{delete::DeleteV2, zip::ZipV2},
 };
 
+/// Runs before first paint: applies a saved light/dark choice so the other theme never flashes,
+/// and sends a browser that picked the Fancy view from / to /search (static/quality.js).
+pub const BOOT: &str = r#"try{var t=localStorage.getItem("vbm.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(location.pathname==="/"&&localStorage.getItem("vbm.quality")==="fancy")location.replace("/search"+location.hash)}catch(e){}"#;
+
 fn webpage_impl(root: &'static str, body: Markup) -> Markup {
     html! {
         (DOCTYPE)
@@ -18,7 +22,10 @@ fn webpage_impl(root: &'static str, body: Markup) -> Markup {
             head {
                 meta charset="utf-8";
                 title { "vbm-upload" }
-                style type="text/css" { (include_str!("../../static/style.css")) }
+                script { (PreEscaped(BOOT)) }
+                style type="text/css" { (PreEscaped(include_str!("../../static/style.css"))) }
+                script src="/static/theme.js" defer {}
+                script src="/static/quality.js" defer {}
                 // script src="/static/amixan-browser.user.js" defer {}
                 // script src="/static/listing-browser.js" defer {}
                 script src="/static/inline.js" defer {}
@@ -50,7 +57,7 @@ pub async fn list(
 ) -> crate::error::Result<Markup> {
     let territories = sqlx::query!(
         r#"
-        SELECT territory as "territory!", count(*) as "count!"
+        SELECT territory, count(*) as "count!"
         FROM replay_territory
         GROUP BY territory
         ORDER BY "count!" DESC, territory ASC
@@ -60,7 +67,7 @@ pub async fn list(
     .await?;
     let cfcs = sqlx::query!(
         r#"
-        SELECT cfc as "cfc!", count(*) as "count!"
+        SELECT cfc, count(*) as "count!"
         FROM replay_cfc
         GROUP BY cfc
         ORDER BY "count!" DESC, cfc ASC

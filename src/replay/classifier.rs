@@ -1,4 +1,7 @@
-use std::{collections::HashSet, pin::Pin};
+use std::{
+    collections::{HashMap, HashSet},
+    pin::Pin,
+};
 
 use async_compression::tokio::bufread::BrotliDecoder;
 use thiserror::Error;
@@ -66,6 +69,11 @@ impl Classifier {
             _ => return Err(ClassifierError::UnrecognizedHeader(magic)),
         };
 
+        // the first player actor in a log is often someone else in the party, so
+        // remember them all and pick the one the party list puts in slot 0
+        let mut players: HashMap<u64, Player> = HashMap::new();
+        let mut recorder: Option<u64> = None;
+
         let mut framed = FramedRead::new(reader, ReplayCodec::new());
 
         while let Some(frame) = framed.try_next().await? {
@@ -81,15 +89,23 @@ impl Classifier {
                         this.enemies.insert((oid, nameid));
                     }
                 }
-                ReplayFrame::Player { class, level } => {
-                    if this.player.is_some() {
-                        warn!("player was already set, this shouldn't happen");
+                ReplayFrame::PlayerCreate {
+                    instance,
+                    class,
+                    level,
+                } => {
+                    players.entry(instance).or_insert(Player { class, level });
+                }
+                ReplayFrame::PartySlot { slot, instance } => {
+                    if slot == 0 && instance != 0 && recorder.is_none() {
+                        recorder = Some(instance);
                     }
-                    this.player = Some(Player { class, level });
                 }
                 ReplayFrame::Version => {}
             }
         }
+
+        this.player = recorder.and_then(|i| players.get(&i).copied());
 
         Ok(this)
     }
@@ -107,6 +123,10 @@ async fn test_classifier() -> Result<(), Box<dyn std::error::Error>> {
     })?;
 
     info!("{klass:?}");
+
+    // recorded on BLM 100 (job 25), per the file name
+    let player = klass.player.expect("no recording player found");
+    assert_eq!((player.class, player.level), (25, 100));
 
     Ok(())
 }

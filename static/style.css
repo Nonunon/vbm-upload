@@ -1,5 +1,47 @@
+/* Theme: follows the system unless the toggle (static/theme.js) picked one. */
+:root {
+    color-scheme: light;
+    --vb-bg: #f6f7f9;
+    --vb-panel: #ffffff;
+    --vb-panel2: #eef1f4;
+    --vb-line: #dde1e6;
+    --vb-text: #1d232b;
+    --vb-dim: #66707c;
+    --vb-accent: #1f6feb;
+    --vb-accent-soft: #1f6feb1f;
+    --vb-warn: #b54708;
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --vb-bg: #0f1216;
+    --vb-panel: #171c23;
+    --vb-panel2: #1e252f;
+    --vb-line: #262d38;
+    --vb-text: #d7dce2;
+    --vb-dim: #7d8794;
+    --vb-accent: #6cb6ff;
+    --vb-accent-soft: #6cb6ff26;
+    --vb-warn: #ffb86b;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --vb-bg: #0f1216;
+        --vb-panel: #171c23;
+        --vb-panel2: #1e252f;
+        --vb-line: #262d38;
+        --vb-text: #d7dce2;
+        --vb-dim: #7d8794;
+        --vb-accent: #6cb6ff;
+        --vb-accent-soft: #6cb6ff26;
+        --vb-warn: #ffb86b;
+    }
+}
+
 body {
     font-family: monospace;
+    background: var(--vb-bg);
+    color: var(--vb-text);
 }
 
 ul.objects {
@@ -12,6 +54,355 @@ ul.objects li {
 
 a {
     text-decoration: none;
+    color: var(--vb-accent);
+}
+a:hover {
+    text-decoration: underline;
+}
+h1 a {
+    color: inherit;
+}
+h1 .searchlink {
+    font-size: 0.55em;
+    vertical-align: middle;
+    color: var(--vb-accent);
+}
+
+/* shared buttons */
+.vb-btn {
+    font: inherit;
+    font-size: 13px;
+    color: var(--vb-text);
+    background: var(--vb-panel);
+    border: 1px solid var(--vb-line);
+    border-radius: 7px;
+    padding: 4px 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.vb-btn:hover {
+    border-color: var(--vb-accent);
+    text-decoration: none;
+}
+.vb-btn:focus-visible {
+    outline: 2px solid var(--vb-accent);
+    outline-offset: 1px;
+}
+.vb-btn.primary {
+    background: var(--vb-accent);
+    border-color: var(--vb-accent);
+    color: var(--vb-bg);
+}
+.vb-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    pointer-events: none;
+}
+h1 .vb-theme {
+    font-size: 13px;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+/* view switch (static/quality.js): Classic | Fancy | Potato */
+.vb-quality {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: normal;
+    border: 1px solid var(--vb-line);
+    border-radius: 7px;
+    background: var(--vb-panel);
+    overflow: hidden;
+}
+.vb-quality-opt {
+    font: inherit;
+    color: var(--vb-dim);
+    background: none;
+    border: 0;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+.vb-quality-opt + .vb-quality-opt {
+    border-left: 1px solid var(--vb-line);
+}
+.vb-quality-opt:hover {
+    color: var(--vb-text);
+}
+.vb-quality-opt.on {
+    color: var(--vb-bg);
+    background: var(--vb-accent);
+    cursor: default;
+}
+.vb-quality-opt:focus-visible {
+    outline: 2px solid var(--vb-accent);
+    outline-offset: -2px;
+}
+
+/* search page */
+body.search {
+    margin: 0;
+}
+/* laid out like the h1 on the server pages, so the theme toggle and view switch
+   sit in the same spot on every page */
+nav.top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 17px 20px 13px 8px;
+    border-bottom: 1px solid var(--vb-line);
+    background: var(--vb-panel);
+    font-size: 15px;
+}
+nav.top a {
+    color: var(--vb-dim);
+}
+nav.top a:first-child {
+    color: var(--vb-text);
+    font-weight: bold;
+    font-size: 26px; /* the h1 on server pages: 2em of the 13px monospace default */
+    margin-right: 2px;
+}
+nav.top a:not(:first-child) {
+    order: 1;
+    margin-left: auto;
+}
+nav.top .vb-quality {
+    margin-left: 0;
+}
+nav.top a.on {
+    color: var(--vb-accent);
+}
+#app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 20px 120px;
+}
+.s-head {
+    position: relative;
+}
+.s-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--vb-panel);
+    border: 1px solid var(--vb-line);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+.s-box:focus-within {
+    border-color: var(--vb-accent);
+    box-shadow: 0 0 0 3px var(--vb-accent-soft);
+}
+.s-icon {
+    color: var(--vb-dim);
+    font-size: 18px;
+}
+.s-box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--vb-text);
+    font: inherit;
+    font-size: 16px;
+}
+.s-box input::placeholder {
+    color: var(--vb-dim);
+}
+.s-kbd {
+    font: inherit;
+    font-size: 12px;
+    color: var(--vb-dim);
+    border: 1px solid var(--vb-line);
+    border-radius: 5px;
+    padding: 0 6px;
+}
+.s-sub,
+.s-dim {
+    color: var(--vb-dim);
+    font-size: 12px;
+}
+.s-sub {
+    margin: 6px 2px 0;
+}
+.s-sugg:not(:empty) {
+    margin-top: 8px;
+    background: var(--vb-panel);
+    border: 1px solid var(--vb-line);
+    border-radius: 10px;
+    padding: 6px;
+    max-height: 60vh;
+    overflow: auto;
+}
+.s-group {
+    color: var(--vb-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 10px 4px;
+}
+.s-opt {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+.s-opt:hover,
+.s-opt.on {
+    background: var(--vb-accent-soft);
+}
+.s-name {
+    flex: 1;
+}
+.s-tag {
+    font-size: 11px;
+    color: var(--vb-dim);
+    border: 1px solid var(--vb-line);
+    border-radius: 5px;
+    padding: 0 6px;
+}
+.s-id {
+    color: var(--vb-dim);
+    font-size: 12px;
+    min-width: 4em;
+    text-align: right;
+}
+.s-count {
+    min-width: 3em;
+    text-align: right;
+    font-weight: bold;
+}
+.s-none {
+    color: var(--vb-dim);
+    padding: 10px;
+}
+.s-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+}
+.s-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--vb-accent-soft);
+    border: 1px solid var(--vb-accent);
+    border-radius: 999px;
+    padding: 3px 4px 3px 10px;
+}
+.s-chip-k {
+    font-size: 11px;
+    color: var(--vb-dim);
+}
+.s-x {
+    font: inherit;
+    border: 0;
+    background: transparent;
+    color: var(--vb-text);
+    cursor: pointer;
+    border-radius: 999px;
+    width: 22px;
+    height: 22px;
+}
+.s-x:hover {
+    background: var(--vb-accent-soft);
+}
+.s-rhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0 10px;
+}
+.s-rtitle b {
+    font-size: 16px;
+    margin-right: 8px;
+}
+.s-err {
+    color: var(--vb-warn);
+    margin: 8px 0;
+}
+.s-table {
+    border: 1px solid var(--vb-line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--vb-panel);
+}
+.s-row {
+    display: grid;
+    grid-template-columns: 3.5em 5.5em minmax(9em, 14em) 1fr auto;
+    gap: 10px;
+    align-items: start;
+    padding: 8px 12px;
+    border-top: 1px solid var(--vb-line);
+}
+.s-row:first-child {
+    border-top: 0;
+}
+.s-th {
+    background: var(--vb-panel2);
+    color: var(--vb-dim);
+    font-size: 12px;
+    align-items: center;
+}
+.s-num {
+    color: var(--vb-dim);
+}
+.s-en {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.s-enemy,
+.s-more {
+    font: inherit;
+    font-size: 12px;
+    color: var(--vb-text);
+    background: var(--vb-panel2);
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 1px 6px;
+    cursor: pointer;
+}
+.s-enemy:hover {
+    border-color: var(--vb-accent);
+}
+.s-more {
+    color: var(--vb-accent);
+    background: transparent;
+}
+.s-dl {
+    font-size: 12px;
+    padding: 2px 8px;
+}
+.s-morebar,
+.s-loading {
+    text-align: center;
+    margin: 14px 0;
+}
+@media (max-width: 700px) {
+    .s-row {
+        grid-template-columns: 1fr auto;
+    }
+    .s-num,
+    .s-job,
+    .s-th span:nth-of-type(1),
+    .s-th span:nth-of-type(2) {
+        display: none;
+    }
+    .s-en {
+        grid-column: 1 / -1;
+    }
 }
 
 form {

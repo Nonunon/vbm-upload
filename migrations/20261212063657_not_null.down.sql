@@ -1,0 +1,12 @@
+ALTER TABLE replay_territory
+    ALTER COLUMN replay_id DROP NOT NULL,
+    ALTER COLUMN territory DROP NOT NULL;
+
+ALTER TABLE replay_cfc
+    ALTER COLUMN replay_id DROP NOT NULL,
+    ALTER COLUMN cfc DROP NOT NULL;
+
+ALTER TABLE replay_actor
+    ALTER COLUMN replay_id DROP NOT NULL,
+    ALTER COLUMN oid DROP NOT NULL,
+    ALTER COLUMN nameid DROP NOT NULL;

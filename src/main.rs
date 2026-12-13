@@ -38,6 +38,7 @@ mod v1 {
 mod v2 {
     pub mod delete;
     pub mod list;
+    pub mod search;
     pub mod upload;
     pub mod zip;
 }
@@ -130,6 +131,9 @@ async fn main() -> std::io::Result<()> {
                 .typed_get(v2::list::list)
                 .typed_get(v2::list::raw)
                 .typed_get(v2::zip::zip)
+                .typed_get(v2::search::page)
+                .typed_get(v2::search::replays)
+                .typed_get(v2::search::facets)
                 .typed_post(v2::delete::delete),
         )
         .merge(

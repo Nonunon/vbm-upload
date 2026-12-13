@@ -13,7 +13,7 @@ use tokio_util::{
 use crate::{
     AppState,
     auth::LoggedInUser,
-    util::{Attachment, FilterCategory, SdkGetExt as _},
+    util::{Attachment, FilterCategory, SdkGetExt as _, replay_file_name},
 };
 
 #[derive(Deserialize, Debug)]
@@ -45,6 +45,7 @@ pub async fn zip(
             ($2::int IS NULL OR EXISTS(SELECT 1 FROM replay_cfc cfc WHERE cfc.replay_id = replay.id AND cfc.cfc = $2)) AND
             ($3::int IS NULL OR EXISTS(SELECT 1 FROM replay_actor a WHERE a.replay_id = replay.id AND a.oid = $3)) AND
             ($4::int IS NULL OR EXISTS(SELECT 1 FROM replay_actor a WHERE a.replay_id = replay.id AND a.nameid = $4))
+            ORDER BY id DESC
             LIMIT $5
         "#,
         if category == FilterCategory::Territory { Some(id) } else { None },
@@ -61,8 +62,8 @@ pub async fn zip(
         zip_objects(
             app,
             matched.into_iter().map(|r| {
-                let blob_name = format!("{}.log", r.path);
-                (format!("blob/{blob_name}"), blob_name)
+                let name = replay_file_name(&r.path, r.player_class, r.player_level);
+                (format!("blob/{}.log", r.path), name)
             }),
         ),
     )

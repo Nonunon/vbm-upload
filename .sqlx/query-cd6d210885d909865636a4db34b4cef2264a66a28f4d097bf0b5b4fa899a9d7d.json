@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT territory as \"territory!\", count(*) as \"count!\"\n        FROM replay_territory\n        GROUP BY territory\n        ORDER BY \"count!\" DESC, territory ASC\n        ",
+  "query": "SELECT nameid AS id, COUNT(DISTINCT replay_id) AS \"count!\" FROM replay_actor GROUP BY nameid ORDER BY nameid",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "territory!",
+        "name": "id",
         "type_info": "Int4",
         "origin": {
           "Table": {
-            "table": "replay_territory",
-            "name": "territory"
+            "table": "replay_actor",
+            "name": "nameid"
           }
         }
       },
@@ -25,9 +25,9 @@
       "Left": []
     },
     "nullable": [
-      true,
+      false,
       null
     ]
   },
-  "hash": "2d03d15b28587657c4c3841cd53da695bc7c38966063340029ce0218ebf289c2"
+  "hash": "cd6d210885d909865636a4db34b4cef2264a66a28f4d097bf0b5b4fa899a9d7d"
 }

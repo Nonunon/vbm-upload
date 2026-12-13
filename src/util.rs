@@ -90,6 +90,30 @@ impl Display for FilterCategory {
     }
 }
 
+/// ClassJob row ids, as stored in replay.player_class
+const JOBS: [&str; 44] = [
+    "ADV", "GLA", "PGL", "MRD", "LNC", "ARC", "CNJ", "THM", "CRP", "BSM", "ARM", "GSM", "LTW",
+    "WVR", "ALC", "CUL", "MIN", "BTN", "FSH", "PLD", "MNK", "WAR", "DRG", "BRD", "WHM", "BLM",
+    "ACN", "SMN", "SCH", "ROG", "NIN", "MCH", "DRK", "AST", "SAM", "RDM", "BLU", "GNB", "DNC",
+    "RPR", "SGE", "VPR", "PCT", "BST",
+];
+
+pub fn job_name(class: i16) -> Option<&'static str> {
+    usize::try_from(class)
+        .ok()
+        .and_then(|c| JOBS.get(c))
+        .copied()
+}
+
+/// File name for a v2 replay outside the bucket (zip entries, downloads): WAR100_<uuid>.log
+/// when the classifier found the recorder's job, else <uuid>.log. Never the blob/ prefix.
+pub fn replay_file_name(uuid: &str, class: Option<i16>, level: Option<i16>) -> String {
+    match (class.and_then(job_name), level) {
+        (Some(j), Some(l)) => format!("{j}{l}_{uuid}.log"),
+        _ => format!("{uuid}.log"),
+    }
+}
+
 pub struct Attachment {
     pub filename: String,
     pub content_type: String,
