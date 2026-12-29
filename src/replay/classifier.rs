@@ -277,3 +277,17 @@ async fn test_classifier() -> Result<(), Box<dyn std::error::Error>> {
 
     Ok(())
 }
+
+#[test]
+fn test_pull_time() {
+    let wipe = Duty {
+        longest_pull: 1000,
+        ..Default::default()
+    };
+    let clear = Duty { cleared: true, ..wipe };
+
+    assert_eq!(Classifier::pull_time(wipe, false), 1000);
+    assert_eq!(Classifier::pull_time(wipe, true), 940);
+    assert_eq!(Classifier::pull_time(clear, false), 1300);
+    assert_eq!(Classifier::pull_time(clear, true), 1240);
+}
