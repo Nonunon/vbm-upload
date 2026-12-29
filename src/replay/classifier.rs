@@ -211,7 +211,7 @@ impl Classifier {
     }
 
     #[instrument]
-    pub fn score(flags: ContentFlags, has_eof: bool) -> i16 {
+    pub fn score(flags: ContentFlags) -> i16 {
         if flags.contains(ContentFlags::ExplorerMode) {
             return -100;
         }
@@ -229,10 +229,28 @@ impl Classifier {
         if flags.contains(ContentFlags::SilenceEcho) {
             score += 2;
         }
-        if has_eof {
-            score -= 5;
-        }
         score
+    }
+
+    /// Ranks replays that have the same score, in seconds. A clear counts as 5 extra minutes so that a long enrage wipe
+    /// doesn't beat it.
+    pub fn pull_time(duty: Duty, has_eof: bool) -> i32 {
+        let mut time = duty.longest_pull;
+        if duty.cleared {
+            time += 300;
+        }
+        if has_eof {
+            time -= 60;
+        }
+        time
+    }
+
+    /// CFCs with their score and pull time, as columns for UNNEST
+    pub fn rank_cfcs(&self) -> (Vec<i32>, Vec<i16>, Vec<i32>) {
+        self.cfcs
+            .iter()
+            .map(|(cfc, duty)| (*cfc as i32, Self::score(duty.flags), Self::pull_time(*duty, self.eof)))
+            .collect()
     }
 }
 
@@ -255,6 +273,7 @@ async fn test_classifier() -> Result<(), Box<dyn std::error::Error>> {
     let duty = klass.cfcs.get(&220).expect("Dun Scaith not found");
     assert!(duty.cleared);
     assert_eq!(duty.longest_pull, 526);
+    assert_eq!(klass.rank_cfcs(), (vec![220], vec![0], vec![826]));
 
     Ok(())
 }
