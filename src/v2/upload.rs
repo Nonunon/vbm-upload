@@ -197,7 +197,7 @@ pub async fn upload_single<S: Stream<Item = crate::error::Result<Bytes>>>(
     let (cfcids, scores): (Vec<i32>, Vec<i16>) = c
         .cfcs
         .into_iter()
-        .map(|z| (z.0 as i32, Classifier::score(z.1, c.eof)))
+        .map(|z| (z.0 as i32, Classifier::score(z.1.flags, c.eof)))
         .unzip();
 
     sqlx::query!(

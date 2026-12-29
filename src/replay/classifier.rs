@@ -12,6 +12,7 @@ use tokio_util::codec::FramedRead;
 
 use crate::ignores::Ignores;
 use crate::replay::codec::{ReplayCodec, ReplayFrame};
+use crate::replay::pulls::PullTimer;
 use crate::util::ErrExt;
 
 #[derive(Error, Debug)]
@@ -58,11 +59,22 @@ pub struct Enemy {
     pub nameid: u32,
 }
 
+/// director update sent when a duty is completed
+const DUTY_COMPLETE: u32 = 0x40000003;
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Duty {
+    pub flags: ContentFlags,
+    /// in seconds
+    pub longest_pull: i32,
+    pub cleared: bool,
+}
+
 #[derive(Debug, Default)]
 pub struct Classifier {
     pub player: Option<Player>,
     pub zones: HashSet<u16>,
-    pub cfcs: HashMap<u16, ContentFlags>,
+    pub cfcs: HashMap<u16, Duty>,
     pub enemies: HashSet<Enemy>,
 
     pub eof: bool,
@@ -105,6 +117,7 @@ impl Classifier {
         // party list puts in slot 0
         let mut players: HashMap<u64, Player> = HashMap::new();
         let mut recorder: Option<u64> = None;
+        let mut pulls = PullTimer::default();
 
         let mut framed = FramedRead::new(reader, ReplayCodec::new());
 
@@ -126,6 +139,10 @@ impl Classifier {
         while let Some(frame) = framed.try_next().await.catch(&mut catch_eof)? {
             match frame {
                 ReplayFrame::Zone { territory, cfc } => {
+                    let longest = pulls.finish();
+                    if let Some(duty) = this.cfcs.get_mut(&this.current_cfc) {
+                        duty.longest_pull = duty.longest_pull.max(longest);
+                    }
                     this.zones.insert(territory);
                     this.current_cfc = cfc;
                     if cfc > 0 {
@@ -134,7 +151,8 @@ impl Classifier {
                                 "CFC {cfc} is in the ignored list"
                             )));
                         }
-                        this.cfcs.insert(cfc, Default::default());
+                        // a log can visit the same duty more than once, so keep what we know about earlier visits
+                        this.cfcs.entry(cfc).or_default().flags = Default::default();
                     }
                 }
                 ReplayFrame::ContentFlags { flags } => {
@@ -146,7 +164,7 @@ impl Classifier {
                         Ok(f) => {
                             // we get CFLG 0 at the end of the duty before the zone changes
                             if !f.is_empty() {
-                                this.cfcs.insert(this.current_cfc, f);
+                                this.cfcs.entry(this.current_cfc).or_default().flags = f;
                             }
                         }
                         Err(i) => {
@@ -163,12 +181,28 @@ impl Classifier {
                     players.entry(instance).or_insert(Player { class, level });
                 }
                 ReplayFrame::PartySlot { slot, instance } => {
+                    pulls.set_party_slot(slot, instance);
                     if slot == 0 && instance != 0 && recorder.is_none() {
                         recorder = Some(instance);
                     }
                 }
-                ReplayFrame::Version => {}
+                ReplayFrame::Version { frequency } => pulls.set_frequency(frequency),
+                ReplayFrame::FrameStart { qpc } => pulls.advance(qpc),
+                ReplayFrame::ActorCombat { instance, in_combat } => pulls.set_combat(instance, in_combat),
+                ReplayFrame::ActorDestroy { instance } => pulls.set_combat(instance, false),
+                ReplayFrame::DirectorUpdate { update } => {
+                    if update == DUTY_COMPLETE
+                        && let Some(duty) = this.cfcs.get_mut(&this.current_cfc)
+                    {
+                        duty.cleared = true;
+                    }
+                }
             }
+        }
+
+        let longest = pulls.finish();
+        if let Some(duty) = this.cfcs.get_mut(&this.current_cfc) {
+            duty.longest_pull = duty.longest_pull.max(longest);
         }
 
         this.player = recorder.and_then(|i| players.get(&i).copied());
@@ -217,6 +251,10 @@ async fn test_classifier() -> Result<(), Box<dyn std::error::Error>> {
     // recorded on BLM 100 (job 25), per the file name
     let player = klass.player.expect("no recording player found");
     assert_eq!((player.class, player.level), (25, 100));
+
+    let duty = klass.cfcs.get(&220).expect("Dun Scaith not found");
+    assert!(duty.cleared);
+    assert_eq!(duty.longest_pull, 526);
 
     Ok(())
 }
